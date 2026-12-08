@@ -15,7 +15,7 @@ export async function createPlan({userId,goalId,title,subjects,minutesPerDay,tar
  trace.push({agent:'Progress Agent',status:'done',detail:'Checked task count, daily study-time limits and date validity.'});
  const insert=db.prepare('INSERT INTO tasks(user_id,goal_id,title,subject,task_date,start_time,duration,priority,notes) VALUES(?,?,?,?,?,?,?,?,?)');
  const tx=db.transaction(()=>{for(const t of parsed.tasks)insert.run(userId,goalId,t.title,t.subject,t.date,t.start_time||null,t.duration,t.priority,t.notes||'');});tx();
- trace.push({agent:'Database tool',status:'done',detail:`Saved ${parsed.tasks.length} sessions to the user's private study schedule.`});
+ trace.push({agent:'Database tool',status:'done',detail:`Saved ${parsed.tasks.length} sessions to the shared study workspace.`});
  trace.push({agent:'Reviewer Agent',status:'done',detail:'Reviewed schedule structure; user can edit any session before following it.'});
  db.prepare('INSERT INTO agent_runs(user_id,goal_id,kind,trace,result) VALUES(?,?,?,?,?)').run(userId,goalId,'study_plan',JSON.stringify(trace),JSON.stringify(parsed));
  return {plan:parsed,trace};
